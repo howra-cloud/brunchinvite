@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Howra's Brunch Party</title>
+<meta name="description" content="You're invited to Howra's brunch party — 19 Dec, 10.30AM, 50 Canberra Dr, #13-20. Tap the seal to open your invitation.">
+<meta property="og:title" content="Howra's Brunch Party">
+<meta property="og:description" content="You're invited! Tap the seal to open your invitation and see the brunch menu.">
+<meta property="og:image" content="img/letter.webp">
+<meta name="theme-color" content="#eef0f4">
+<link rel="icon" href="img/seal.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+  /* Layout: one fixed 714x1008 stage (the invitation card), scaled to fit the screen.
+     Envelope parts are stacked siblings so the letter slides between the back and the front pocket.
+     Clicking the letter flips a copy of it (front = invitation, back = menu) and grows it to fill the stage. */
+  :root {
+    --page: #eef0f4;
+    --paper: #eff1ff;      /* lavender card ground */
+    --navy: #252b47;
+    --blue: #33608a;
+    --ink: #2d2669;
+    --letter: #fffbf8;
+    --caps: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--page);
+    color: var(--blue);
+    font-family: var(--caps);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 16px;
+    display: flex; align-items: flex-start; justify-content: center;
+    overflow-x: hidden;
+  }
+  .fit { position: relative; flex: none; box-shadow: 0 14px 50px rgba(31,37,64,.10); }
+  .stage { position: absolute; left: 0; top: 0; width: 714px; height: 1008px; background: var(--paper); overflow: hidden; transform-origin: 0 0; }
+  .stage > * { position: absolute; }
+  .bq { top: 16.75px; width: 198.07px; height: 448.1px; display: block; }
+  .bq.l { left: 0; } .bq.r { left: 515.93px; }
+
+  .part { left: 71px; top: 558px; width: 572px; }
+  .shadow { left: 91px; top: 940px; width: 532px; height: 24px; background: rgba(29,34,56,.30); filter: blur(18px); border-radius: 50%; z-index: 0; }
+  .back { height: 378px; z-index: 1; }
+  .flap-open { top: 328px; height: 230px; z-index: 2; transform-origin: 50% 100%; visibility: hidden;
+    transform: perspective(1500px) rotateX(-90deg) scaleY(.67); }
+  .lettermask { left: 0; top: 0; width: 714px; height: 936px; overflow: hidden; z-index: 3; pointer-events: none; }
+  .letter { position: absolute; left: 92.5px; top: 0; width: 531px; height: 672.2px; margin: 0; padding: 0; border: 0; background: none;
+    display: block; transform: translateY(720px); filter: drop-shadow(0 3px 8px rgba(29,34,56,.16));
+    transition: translate .25s ease, filter .25s ease; cursor: default; -webkit-tap-highlight-color: transparent; }
+  .letter img { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .letter:disabled { pointer-events: none; }
+  .letter:not(:disabled) { pointer-events: auto; cursor: pointer; }
+  .letter:not(:disabled):hover { translate: 0 -8px; filter: drop-shadow(0 8px 14px rgba(29,34,56,.24)); }
+  .letter:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .pocket { height: 378px; z-index: 4; }
+  .flap-closed { height: 156px; z-index: 5; transform-origin: 50% 0; filter: drop-shadow(0 4px 5px rgba(8,10,22,.5)); }
+  .part svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .seal { left: 296px; top: 671px; width: 124px; height: 124px; z-index: 6; padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; border-radius: 50%; }
+  .seal img { position: absolute; left: 16px; top: 16px; width: 92.1px; height: 90.9px; display: block; filter: drop-shadow(0 3px 3px rgba(10,12,24,.45)); pointer-events: none; transition: transform .25s ease; }
+  .seal::before { content: ""; position: absolute; left: 20px; top: 20px; width: 84px; height: 84px; border-radius: 50%; z-index: -1; animation: pulse 2.4s ease-out infinite; }
+  .seal:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px var(--blue); }
+  .seal[disabled] { cursor: default; }
+  .stage[data-state="closed"] .seal:hover img { transform: scale(1.05); }
+  .seal.press img { animation: press .5s ease; }
+  .stage:not([data-state="closed"]) .seal::before { animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(224,150,152,.7); } 70%, 100% { box-shadow: 0 0 0 28px rgba(224,150,152,0); } }
+  @keyframes press { 0% { transform: scale(1); } 35% { transform: scale(.9); } 100% { transform: scale(1); } }
+
+  .caption { left: 0; width: 714px; top: 960px; z-index: 7; text-align: center; margin: 0; font: 600 12px/1 var(--caps); letter-spacing: .24em; text-transform: uppercase; color: var(--blue); transition: opacity .3s; }
+  .caption button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 10px 12px; cursor: pointer; }
+  .caption button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .caption .u { border-bottom: 1px solid currentColor; }
+  .caption .c-open, .caption .c-menu { display: none; }
+  .stage[data-state="closed"] .caption .c-open, .stage[data-state="open"] .caption .c-menu { display: inline-block; }
+  .stage[data-state="opening"] .caption, .stage[data-state="closing"] .caption,
+  .stage[data-state="flipping"] .caption, .stage[data-state="menu"] .caption, .stage[data-state="unflipping"] .caption { opacity: 0; pointer-events: none; }
+  .caption .sep { opacity: .45; margin: 0 6px; }
+
+  /* flipping letter: front = invitation, back = menu */
+  .flip { left: 92.5px; top: 0; width: 531px; height: 672.2px; z-index: 20; visibility: hidden; transform-style: preserve-3d; pointer-events: none; }
+  .flip.on { visibility: visible; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 8px 28px rgba(29,34,56,.28); background: var(--letter); }
+  .face img { width: 100%; height: 100%; display: block; }
+  .face.menu-side { transform: rotateY(180deg); }
+  .menu-back { left: 18px; top: 18px; z-index: 30; padding: 12px 16px; border: 1px solid rgba(51,96,138,.4); border-radius: 999px;
+    background: rgba(255,251,248,.92); color: var(--blue); font: 600 11px/1 var(--caps); letter-spacing: .2em; text-transform: uppercase; cursor: pointer;
+    opacity: 0; visibility: hidden; transition: opacity .35s ease; }
+  .stage[data-state="menu"] .menu-back { opacity: 1; visibility: visible; }
+  .menu-back:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="fit" id="fit">
+<div class="stage" id="stage" data-state="closed">
+  <img class="bq l" alt="" src="img/bq_l.png">
+  <img class="bq r" alt="" src="img/bq_r.png">
+
+  <div class="part shadow"></div>
+
+  <!-- envelope back: interior lining, seen once the flap is up -->
+  <div class="part back">
+    <svg viewBox="0 0 572 378" aria-hidden="true">
+      <defs>
+        <filter id="paperA" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="7" result="n"/>
+          <feDiffuseLighting in="n" lighting-color="#f1ede1" surfaceScale="1.8" diffuseConstant="1"><feDistantLight azimuth="225" elevation="74"/></feDiffuseLighting>
+        </filter>
+        <clipPath id="liner"><path d="M0.5,0 L571.5,0 L286,150 Z"/></clipPath>
+        <radialGradient id="lg" cx="50%" cy="10%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#9c9a8c" stop-opacity=".22"/></radialGradient>
+      </defs>
+      <rect width="572" height="378" fill="#1d2238"/>
+      <g clip-path="url(#liner)"><rect width="572" height="160" filter="url(#paperA)"/><rect width="572" height="160" fill="url(#lg)"/></g>
+    </svg>
+  </div>
+
+  <!-- open flap, hinged at the envelope's top edge -->
+  <div class="part flap-open" id="flapOpen">
+    <svg viewBox="0 -230 572 230" aria-hidden="true">
+      <defs>
+        <filter id="paperB" x="0" y="-230" width="100%" height="230" filterUnits="userSpaceOnUse">
+          <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3" result="n"/>
+          <feDiffuseLighting in="n" lighting-color="#f1ede1" surfaceScale="1.8" diffuseConstant="1"><feDistantLight azimuth="225" elevation="74"/></feDiffuseLighting>
+        </filter>
+        <clipPath id="upper"><path d="M15,0 L249,-182 Q286,-209 323,-182 L557,0 Z"/></clipPath>
+        <radialGradient id="ug" cx="50%" cy="85%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#9c9a8c" stop-opacity=".2"/></radialGradient>
+      </defs>
+      <path d="M0,0 L244,-190 Q286,-226 328,-190 L572,0 Z" fill="#25272f"/>
+      <g clip-path="url(#upper)"><rect x="0" y="-230" width="572" height="232" filter="url(#paperB)"/><rect x="0" y="-230" width="572" height="232" fill="url(#ug)"/></g>
+    </svg>
+  </div>
+
+  <!-- the invitation, riding between back and front pocket; click it for the menu -->
+  <div class="lettermask">
+    <button class="letter" id="letter" type="button" disabled aria-label="Invitation: Howra's brunch party, 19 December, 10.30 AM. Open the brunch menu.">
+      <img alt="" src="img/letter.webp">
+    </button>
+  </div>
+
+  <!-- front pocket with V cut-out -->
+  <div class="part pocket">
+    <svg viewBox="0 0 572 378" aria-hidden="true">
+      <defs>
+        <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262d4a"/><stop offset="1" stop-color="#232945"/></linearGradient>
+        <linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".18" stop-color="#000" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0,0 L222,111 C250,125 266,146 286,146 C306,146 322,125 350,111 L572,0 L572,378 L0,378 Z" fill="url(#pg)"/>
+      <path d="M0,0 L222,111 C250,125 266,146 286,146 C306,146 322,125 350,111 L572,0 L572,378 L0,378 Z" fill="url(#pf)"/>
+      <path d="M0,378 L286,150 L572,378" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="2"/>
+      <path d="M0,378 L286,152 L572,378" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <!-- closed flap, hinged at the top, lifts toward the viewer -->
+  <div class="part flap-closed" id="flapClosed">
+    <svg viewBox="0 0 572 156" aria-hidden="true">
+      <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3860"/><stop offset="1" stop-color="#262d4b"/></linearGradient></defs>
+      <path d="M0,0 L572,0 L350,111 C322,125 306,146 286,146 C266,146 250,125 222,111 Z" fill="url(#fg)"/>
+      <path d="M2,1 L222,111 C250,125 266,146 286,146 C306,146 322,125 350,111 L570,1" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.6"/>
+    </svg>
+  </div>
+
+  <button class="seal" id="seal" type="button" aria-label="Open the invitation"><img alt="" src="img/seal.png"></button>
+
+  <p class="caption" id="caption">
+    <span class="c-open"><span>Tap the seal to open</span></span>
+    <span class="c-menu"><span>Tap the letter for the menu</span><span class="sep">·</span><button type="button" id="again"><span class="u">Close envelope</span></button></span>
+  </p>
+
+  <!-- letter that flips over and grows into the menu page -->
+  <div class="flip" id="flip" aria-hidden="true">
+    <div class="face front" id="front"><img alt="" src="img/letter.webp"></div>
+    <div class="face menu-side"><img alt="" src="img/menu.webp" id="menuImg"></div>
+  </div>
+  <button class="menu-back" id="back" type="button">&larr; Invitation</button>
+
+  <div class="sr" id="menuText" hidden>
+    <h2>Brunch menu</h2>
+    <ul>
+      <li>Brioche french toast: thickly sliced brioche french toast flavoured with warm spices, topped with icing sugar, vanilla whipped cream and berry compote.</li>
+      <li>Blueberry pancakes: thick, fluffy buttermilk pancakes with blueberries and maple syrup.</li>
+      <li>Whipped ricotta dip and bread: fresh, homemade artisan bread with a whipped ricotta and honey dip, with crushed pistachios.</li>
+      <li>Za'atar scrambled eggs: scrambled eggs topped with parmesan and za'atar (middle-eastern spice), with a side of crispy turkey bacon.</li>
+      <li>Shredded chicken sliders: shredded chicken in between homemade mini brioche buns.</li>
+    </ul>
+  </div>
+  <p class="sr" id="live" role="status" aria-live="polite"></p>
+</div>
+</div>
+
+<script>
+(function () {
+  var W = 714, H = 1008;
+  var fit = document.getElementById('fit'), stage = document.getElementById('stage');
+  var seal = document.getElementById('seal'), again = document.getElementById('again'), live = document.getElementById('live');
+  var fc = document.getElementById('flapClosed'), fo = document.getElementById('flapOpen'), letter = document.getElementById('letter');
+  var flip = document.getElementById('flip'), front = document.getElementById('front'), backBtn = document.getElementById('back');
+  var menuText = document.getElementById('menuText'), menuImg = document.getElementById('menuImg');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var busy = false;
+
+  function resize() {
+    var cw = document.documentElement.clientWidth;
+    var s = Math.min((cw - 32) / W, (window.innerHeight - 32) / H, 2);
+    if (cw < 700) s = (cw - 32) / W;
+    s = Math.max(s, 0.3);
+    stage.style.transform = 'scale(' + s + ')';
+    fit.style.width = Math.round(W * s) + 'px';
+    fit.style.height = Math.round(H * s) + 'px';
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function play(el, from, to, dur, ease, delay) {
+    var a = el.animate([{ transform: from }, { transform: to }],
+      { duration: reduce ? 0 : dur, easing: ease, delay: delay || 0, fill: 'both' });
+    return a.finished.then(function () {
+      el.style.transform = to;
+      try { a.cancel(); } catch (e) {}
+    });
+  }
+  var P = 'perspective(1500px) ';
+  var FLAP_UP = P + 'rotateX(0deg) scaleY(1)', FLAP_EDGE = P + 'rotateX(-90deg) scaleY(.67)';
+  var CL_DOWN = P + 'rotateX(0deg)', CL_EDGE = P + 'rotateX(90deg)';
+
+  /* --- envelope --- */
+  function openIt() {
+    if (busy || stage.dataset.state !== 'closed') return;
+    busy = true; stage.dataset.state = 'opening'; seal.disabled = true;
+    seal.classList.remove('press'); void seal.offsetWidth; seal.classList.add('press');
+    setTimeout(function () {
+      play(fc, CL_DOWN, CL_EDGE, 440, 'cubic-bezier(.5,0,.8,.6)').then(function () {
+        fc.style.visibility = 'hidden';
+        fo.style.visibility = 'visible';
+        return play(fo, FLAP_EDGE, FLAP_UP, 600, 'cubic-bezier(.2,.75,.25,1)');
+      }).then(function () {
+        return play(letter, 'translateY(720px)', 'translateY(0px)', 1700, 'cubic-bezier(.22,.82,.24,1)', 60);
+      }).then(function () {
+        stage.dataset.state = 'open'; busy = false; seal.disabled = false; letter.disabled = false;
+        live.textContent = 'Invitation open. Select the letter to see the brunch menu.';
+        letter.focus({ preventScroll: true });
+      });
+    }, reduce ? 0 : 160);
+  }
+
+  function closeIt() {
+    if (busy || stage.dataset.state !== 'open') return;
+    busy = true; stage.dataset.state = 'closing'; seal.disabled = true; letter.disabled = true;
+    play(letter, 'translateY(0px)', 'translateY(720px)', 1000, 'cubic-bezier(.55,0,.3,1)').then(function () {
+      return play(fo, FLAP_UP, FLAP_EDGE, 440, 'cubic-bezier(.5,0,.8,.6)');
+    }).then(function () {
+      fo.style.visibility = 'hidden';
+      fc.style.visibility = 'visible';
+      return play(fc, CL_EDGE, CL_DOWN, 560, 'cubic-bezier(.2,.75,.25,1)');
+    }).then(function () {
+      stage.dataset.state = 'closed'; busy = false; seal.disabled = false;
+      live.textContent = 'Envelope closed.';
+      seal.focus({ preventScroll: true });
+    });
+  }
+
+  /* --- letter flips over into the menu page --- */
+  var BOX0 = { left: '92.5px', top: '0px', width: '531px', height: '672.2px' };
+  var BOX1 = { left: '0px', top: '0px', width: '714px', height: '1008px' };
+  var T0 = 'perspective(2600px) rotateY(0deg)', T1 = 'perspective(2600px) rotateY(180deg)';
+  /* the letter's lower part sits behind the envelope pocket; show only the visible V shape until it is pulled out */
+  var CLIP_V = 'polygon(0% 0%, 100% 0%, 100% 84.6%, 61.9% 99.4%, 37.8% 99.4%, 0% 84.6%)';
+  var CLIP_FULL = 'polygon(0% 0%, 100% 0%, 100% 100%, 61.9% 100%, 37.8% 100%, 0% 100%)';
+  front.style.clipPath = CLIP_V;
+
+  function setBox(b, t) {
+    flip.style.left = b.left; flip.style.top = b.top; flip.style.width = b.width; flip.style.height = b.height; flip.style.transform = t;
+  }
+  function runFlip(forward) {
+    var dur = reduce ? 0 : 1250, clipDur = reduce ? 0 : 380;
+    var from = forward ? BOX0 : BOX1, to = forward ? BOX1 : BOX0;
+    var kf = [
+      { left: from.left, top: from.top, width: from.width, height: from.height, transform: forward ? T0 : T1 },
+      { left: to.left, top: to.top, width: to.width, height: to.height, transform: forward ? T1 : T0 }
+    ];
+    var a = flip.animate(kf, { duration: dur, easing: 'cubic-bezier(.6,.04,.25,1)', fill: 'both' });
+    var c = front.animate(
+      [{ clipPath: forward ? CLIP_V : CLIP_FULL }, { clipPath: forward ? CLIP_FULL : CLIP_V }],
+      { duration: clipDur, delay: forward ? 0 : Math.max(dur - clipDur, 0), easing: 'ease-out', fill: 'both' });
+    return Promise.all([a.finished, c.finished]).then(function () {
+      setBox(to, forward ? T1 : T0);
+      front.style.clipPath = forward ? CLIP_FULL : CLIP_V;
+      try { a.cancel(); c.cancel(); } catch (e) {}
+    });
+  }
+
+  function openMenu() {
+    if (busy || stage.dataset.state !== 'open') return;
+    busy = true; stage.dataset.state = 'flipping'; letter.disabled = true;
+    var go = function () {
+      setBox(BOX0, T0); front.style.clipPath = CLIP_V;
+      flip.classList.add('on');
+      letter.style.visibility = 'hidden';
+      menuText.hidden = false;
+      runFlip(true).then(function () {
+        stage.dataset.state = 'menu'; busy = false;
+        live.textContent = 'Brunch menu.';
+        backBtn.focus({ preventScroll: true });
+      });
+    };
+    if (menuImg.decode) { menuImg.decode().then(go, go); } else { go(); }
+  }
+
+  function closeMenu() {
+    if (busy || stage.dataset.state !== 'menu') return;
+    busy = true; stage.dataset.state = 'unflipping';
+    runFlip(false).then(function () {
+      flip.classList.remove('on');
+      letter.style.visibility = 'visible';
+      menuText.hidden = true;
+      stage.dataset.state = 'open'; busy = false; letter.disabled = false;
+      live.textContent = 'Back to the invitation.';
+      letter.focus({ preventScroll: true });
+    });
+  }
+
+  seal.addEventListener('click', openIt);
+  again.addEventListener('click', closeIt);
+  letter.addEventListener('click', openMenu);
+  backBtn.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+})();
+</script>
+
+</body>
+</html>
